@@ -1,6 +1,6 @@
 from scipy.sparse import csr_matrix
 
-from .sampling import parameter_names
+from .sampling import PARAMETER_NAMES
 
 
 TERM_METADATA = {
@@ -163,7 +163,7 @@ def build_hamiltonian_components(state, indices, J=1):
     base_hamiltonian = build_deformed_pxp_hamiltonian(state, J=J, indices=indices)
     components = []
 
-    for name in parameter_names:
+    for name in PARAMETER_NAMES:
         unit_hamiltonian = build_deformed_pxp_hamiltonian(state, J=J, indices=indices, **{name: 1})
 
         component = (unit_hamiltonian - base_hamiltonian).tocsr()
@@ -213,7 +213,7 @@ def neel_index(state, indices):
 
 def subset_metadata(active_indices):
     # Range and locality refer to deformation terms, not bare PXP.
-    names = [parameter_names[i] for i in active_indices]
+    names = [PARAMETER_NAMES[i] for i in active_indices]
 
     return {
         "subset": "bare_PXP" if not names else "+".join(names),
