@@ -1,5 +1,6 @@
 import numpy as np
 import pandas as pd
+from .pxp import PARAMETER_NAMES
 from sklearn.linear_model import LassoCV, RidgeCV
 from sklearn.metrics import r2_score
 from sklearn.model_selection import KFold, cross_val_predict
@@ -79,3 +80,16 @@ def coefficient_table(feature_names, degrees, lasso_pipe, ridge_pipe, tol=1e-8):
         )
         .reset_index(drop=True)
     )
+
+
+def response_matrix(coefficients, kinetic_parameters):
+    a = coefficients["delta^2"]
+    b = coefficients["delta V"]
+    c = coefficients["V^2"]
+
+    for name, value in zip(PARAMETER_NAMES[:3], kinetic_parameters, strict=True):
+        a += value * coefficients[f"{name} delta^2"]
+        b += value * coefficients[f"{name} delta V"]
+        c += value * coefficients[f"{name} V^2"]
+
+    return np.array([[a, b / 2], [b / 2, c]])

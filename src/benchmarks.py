@@ -1,12 +1,16 @@
 import numpy as np
+import pandas as pd
 from scipy.sparse.linalg import expm_multiply
 
 from .dynamics import time_evolution
-from .observables import (return_probability, 
+from .observables import (
+    return_probability,
     state_infidelity,
     energy_expectation,
 )
 from .scoring import revival_score
+from .pxp import assemble_hamiltonian
+from .response import response_properties
 
 
 def norm_error(psi):
@@ -118,3 +122,59 @@ def benchmark_revivals(H, initial_index, initial_time_step=0.05, refinements=4, 
         previous_period = period
 
     return results
+
+
+def temporal_convergence(kinetic_parameters, base_hamiltonian, components, initial_index, h=0.001, finest_time_step=0.001, max_time=21):
+    perturbations = np.array([
+        [0, 0],
+        [h, 0],
+        [0, h],
+        [h, h],
+        [h, -h]
+    ])
+
+    probability_curves = []
+
+    for perturbation in perturbations:
+        parameters = np.concatenate((kinetic_parameters, perturbation))
+
+        H = assemble_hamiltonian(base_hamiltonian, components, parameters)
+
+        times, evolved_states = time_evolution(H, initial_index, time_step=finest_time_step, max_time=max_time)
+
+        probabilities = return_probability(evolved_states, initial_index)
+
+        probability_curves.append(probabilities)
+
+        del evolved_states
+
+    results = []
+
+    for stride in [50, 25, 10, 5, 2, 1]:
+        actual_time_step = stride * (times[1] - times[0])
+
+        scores = []
+        periods = []
+
+        for probabilities in probability_curves:
+            score, period = revival_score(probabilities[::stride], time_step=actual_time_step)
+
+            scores.append(score)
+            periods.append(period)
+
+        a = (scores[1] - scores[0]) / h**2
+        b = (scores[3] - scores[4]) / (2 * h**2)
+        c = (scores[2] - scores[0]) / h**2
+
+        Q = np.array([[a, b / 2], [b / 2, c]])
+
+        properties = response_properties(Q)
+
+        properties["time_step"] = actual_time_step
+        properties["score"] = scores[0]
+        properties["period"] = periods[0]
+        properties["period_stable"] = all(period == periods[0] for period in periods)
+
+        results.append(properties)
+
+    return pd.DataFrame(results)

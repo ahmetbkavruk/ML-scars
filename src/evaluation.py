@@ -18,6 +18,7 @@ def scan_parameters(base_hamiltonian, components, initial_index, parameter_vecto
     for position, parameters in enumerate(vectors):
         hamiltonian = assemble_hamiltonian(base_hamiltonian, components, parameters)
         times, evolved_states = time_evolution(hamiltonian, initial_index, time_step=time_step, max_time=max_time)
+        del evolved_states
         actual_time_step = float(times[1] - times[0])
         probabilities = return_probability(evolved_states, initial_index)
         score, period = revival_score(probabilities, time_step=actual_time_step)
