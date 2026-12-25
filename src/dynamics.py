@@ -1,6 +1,6 @@
 import numpy as np
 from scipy.sparse.linalg import expm_multiply
-from scipy.optimize import minimize_scalar
+
 
 def time_evolution(H, initial_index, time_step=0.05, max_time=30):
     psi0 = np.zeros(H.shape[0], dtype=complex)

@@ -1,7 +1,15 @@
 from scipy.sparse import csr_matrix
+import numpy as np
 
-from .sampling import PARAMETER_NAMES
+PARAMETER_NAMES = ("lambda2", "lambda3", "lambda22", "delta", "V")
 
+PARAMETER_BOUNDS = np.array([
+    [-0.2, 0.2],
+    [-0.2, 0.2],
+    [-0.2, 0.2],
+    [-0.5, 0.5],
+    [-0.5, 0.5]
+])
 
 TERM_METADATA = {
     "lambda2": {"range": 2, "locality": 4},
@@ -186,22 +194,6 @@ def assemble_hamiltonian(base_hamiltonian, components, parameters):
     H = H.tocsr()
     H.eliminate_zeros()
     return H
-
-
-def build_lambda2_components(state, indices):
-    indices = None if indices is None else tuple(indices)
-
-    base_hamiltonian = build_deformed_pxp_hamiltonian(state, indices=indices)
-    unit_hamiltonian = build_deformed_pxp_hamiltonian(state, lambda2=1, indices=indices)
-
-    deformation_hamiltonian = (unit_hamiltonian - base_hamiltonian).tocsr()
-    deformation_hamiltonian.eliminate_zeros()
-
-    return base_hamiltonian, deformation_hamiltonian
-
-
-def assemble_lambda2_hamiltonian(base_hamiltonian, deformation_hamiltonian, lambda2):
-    return assemble_hamiltonian(base_hamiltonian, [deformation_hamiltonian], [lambda2])
 
 
 def neel_index(state, indices):

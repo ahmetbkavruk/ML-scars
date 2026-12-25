@@ -6,6 +6,12 @@ def revival_score(return_probability, time_step=0.05):
 
     minimum_period_index = int(np.ceil(3 / time_step))
     maximum_period_index = int(np.floor(7 / time_step))
+    
+    if len(return_probability) < 3 * maximum_period_index + 1:       
+        raise ValueError(
+            f"return_probability must have at least {3 * maximum_period_index + 1} points "
+            f"(up to t={3 * maximum_period_index * time_step:g}) to evaluate the full period range."
+        )
 
     for period_index in range(minimum_period_index, maximum_period_index + 1):
         # Departure condition
